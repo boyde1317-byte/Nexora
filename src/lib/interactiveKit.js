@@ -185,7 +185,7 @@ export async function actionCard(sock, jid, content, actions, opts = {}) {
  * ], { title: '🌐 PUBLIC MODE', body: 'Setting saved', thumbnail }, { quoted: m });
  */
 export async function actionCardWithAd(sock, jid, content, actions, ad, opts = {}) {
-  const nativeButtons = cap(actions).map(a => ({
+  const nativeButtons = cap(actions).slice(0, 1).map(a => ({ // one button only, house style
     name:   'quick_reply',
     params: { display_text: a.label, id: a.cmd },
   }));
@@ -203,7 +203,7 @@ export async function actionCardWithAd(sock, jid, content, actions, ad, opts = {
     console.warn('[interactiveKit.actionCardWithAd] sendInteractive failed, adReply+text fallback:', err.message);
     // Fallback: at least keep the ad banner, drop to plain-text buttons list
     // (single message; loses tappable buttons but not the thumbnail card).
-    const buttonList = actions.map(a => `• ${a.label}: ${a.cmd}`).join('\n');
+    const buttonList = actions.slice(0, 1).map(a => `• ${a.label}: ${a.cmd}`).join('\n');
     return sock.sendMessage(jid, {
       text: `${content.text}${buttonList ? `\n\n${buttonList}` : ''}`,
       contextInfo,
