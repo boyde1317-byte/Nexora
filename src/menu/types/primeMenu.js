@@ -17,7 +17,7 @@ const TEXT = {
   browse: 'View Categories',
   welcome: '👋 Welcome, {name}',
   contactDev: '📞 Contact Dev',
-  pairingPortal: '🌐 Nexora Pairing Portal',
+  pairingPortal: '🌐 Get your free Nexora',
   explore: '🧭 Explore Commands',
   channel: '📣 Official Channel',
   footer: 'Λ NEXORA',

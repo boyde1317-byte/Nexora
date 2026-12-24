@@ -7,11 +7,11 @@ import { prepareWAMessageMedia } from 'baileys';
 const TEXT = {
   description: 'Quick tools: send location, open the pairing portal, set a reminder.',
   title: 'NEXORA',
-  body: 'Tap a button below:\n\n📋 *Menu* — open the main menu\n🌐 *Pairing Portal* — link a number in-app\n⏰ *Remind me* — set a reminder on your phone\n📍 *Send Location* — share where you are',
+  body: 'Tap a button below:\n\n📋 *Menu* — open the main menu\n🌐 *Get your free Nexora* — link a number in-app\n⏰ *Remind me* — set a reminder on your phone\n📍 *Send Location* — share where you are',
   footer: 'Λ NEXORA • utility',
   ping: '🏓 Ping',
   menu: '📋 Menu',
-  portal: '🌐 Pairing Portal',
+  portal: '🌐 Get your free Nexora',
   reminder: '⏰ Reminder',
 };
 
