@@ -16,7 +16,7 @@ const TEXT = {
   offer: '🎁 Free Premium',
   counts: '{commands} commands • {categories} categories',
   browse: 'View Categories',
-  welcome: '👋 𝗪𝗲𝗹𝗰𝗼𝗺𝗲 𝗧𝗼 𝗧𝗵𝗲 𝗡𝗲𝘄 𝗘𝗿𝗮',
+  welcome: '👋 𝗧𝗵𝗲 𝗡𝗲𝘄 𝗘𝗿𝗮 𝗢𝗳 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 𝗔𝘂𝘁𝗼𝗺𝗮𝘁𝗶𝗼𝗻',
   contactDev: '📞 Contact Dev',
   pairingPortal: '🌐 Get your free Nexora now',
   explore: '🧭 Explore Commands',
