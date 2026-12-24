@@ -11,7 +11,7 @@ const brand = {
   plugins: "Nexora Modules",
   security: "Nexora Guard",
   ai: "Nexora Intelligence",
-  tagline: "Engineered for reliability, extensibility, and a polished user experience.",
+  tagline: "Fast. Stable. Polished.",
 
   contact: {
     username: "moonson3",
