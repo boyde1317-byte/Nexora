@@ -1,0 +1,158 @@
+{
+  "menu": {
+    "style": "1",
+    "mode": "random",
+    "menu1": {
+      "images": [
+        "https://files.catbox.moe/5xssjw.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/5xssjw.jpg"
+      }
+    },
+    "menu2": {
+      "images": [],
+      "currentIndex": 0
+    },
+    "menu3": {
+      "images": [],
+      "currentIndex": 0
+    },
+    "menu4": {
+      "images": [
+        "https://files.catbox.moe/ythb11.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/ythb11.jpg"
+      }
+    },
+    "menu5": {
+      "images": [
+        "https://files.catbox.moe/ythb11.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/ythb11.jpg"
+      }
+    },
+    "menu6": {
+      "images": [
+        "https://files.catbox.moe/5xssjw.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/5xssjw.jpg"
+      }
+    },
+    "menu7": {
+      "images": [
+        "https://files.catbox.moe/vyp5wu.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/vyp5wu.jpg"
+      }
+    },
+    "menu8": {
+      "images": [
+        "https://files.catbox.moe/5xssjw.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/5xssjw.jpg"
+      }
+    },
+    "menu9": {
+      "images": [
+        "https://files.catbox.moe/vyp5wu.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/vyp5wu.jpg"
+      }
+    },
+    "menu10": {
+      "images": [
+        "https://cdn.jsdelivr.net/gh/boyde1317-byte/NexoraFlex@main/media/brand/nexora-banner.jpg"
+      ],
+      "currentIndex": 0
+    },
+    "menu11": {
+      "images": [
+        "https://cdn.jsdelivr.net/gh/boyde1317-byte/NexoraFlex@main/media/brand/nexora-banner.jpg"
+      ],
+      "currentIndex": 0
+    },
+    "menu12": {
+      "images": [
+        "https://cdn.jsdelivr.net/gh/boyde1317-byte/NexoraFlex@main/media/brand/nexora-banner.jpg"
+      ],
+      "currentIndex": 0
+    },
+    "menu13": {
+      "images": [
+        "https://files.catbox.moe/5xssjw.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/5xssjw.jpg"
+      }
+    },
+    "menu14": {
+      "images": [
+        "https://files.catbox.moe/ythb11.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/ythb11.jpg"
+      }
+    },
+    "menu15": {
+      "images": [
+        "https://files.catbox.moe/5xssjw.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/5xssjw.jpg"
+      }
+    },
+    "menu17": {
+      "images": [
+        "https://files.catbox.moe/vyp5wu.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/vyp5wu.jpg"
+      }
+    },
+    "menu18": {
+      "images": [
+        "https://files.catbox.moe/vyp5wu.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/vyp5wu.jpg"
+      }
+    },
+    "menu19": {
+      "images": [
+        "https://files.catbox.moe/ythb11.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/ythb11.jpg"
+      }
+    },
+    "menu21": {
+      "images": [
+        "https://files.catbox.moe/vyp5wu.jpg"
+      ],
+      "currentIndex": 0,
+      "timeAware": {
+        "evening": "https://files.catbox.moe/vyp5wu.jpg"
+      }
+    }
+  }
+}

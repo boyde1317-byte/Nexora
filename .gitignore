@@ -1,0 +1,22 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# WhatsApp session credentials — NEVER commit these
+session/
+backups/
+src/database/db.json.pre-restore
+data/*.db
+data/*.db-*
+
+# cached IG meme templates + font (runtime, re-downloaded)
+data/igrandom/
+
+src/database/db.json
+src/database/db.json.bak
+data/
