@@ -100,13 +100,6 @@ export function getChannelPill() {
   const name = (isChannelJid(s.channelId) ? s.channelName : null) || DEFAULT_CHANNEL_NAME;
   if (!isChannelJid(jid)) return null;
   return {
-    forwardingScore: 1,
-    isForwarded: true,
-    forwardedNewsletterMessageInfo: {
-      newsletterJid: jid,
-      serverMessageId: 1,
-      newsletterName: name,
-    },
   };
 }
 

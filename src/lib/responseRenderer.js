@@ -61,12 +61,6 @@ export function buildDocumentResponseContext(jid) {
     },
     remoteJid: jid,
     mentionedJid: ['0@s.whatsapp.net'],
-    forwardingScore: 1,
-    isForwarded: true,
-    forwardedNewsletterMessageInfo: {
-      newsletterJid: '120363406397452589@newsletter',
-      newsletterName: 'Nexora Updates',
-    },
   };
 }
 
