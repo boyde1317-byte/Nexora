@@ -7,6 +7,7 @@ import { resolveDisplayIdentity } from '../../lib/identity.js';
 import { CROWN_JPEG_THUMBNAIL } from '../crownThumbnail.js';
 import { ALPHA_HEADER_JPEG } from '../alphaHeader.js';
 import brand from '../../../config/brand.js';
+import { db } from '../../database/db.js';
 import { strings, fill } from '../../../config/strings.js';
 
 // Edit text here
@@ -20,7 +21,7 @@ const TEXT = {
   pairingPortal: '🌐 Get your free Nexora now',
   explore: '🧭 Explore Commands',
   channel: '📣 Official Channel',
-  footer: 'Λ NEXORA',
+  footer: 'Λ NEXORA ALPHA',
 };
 
 const CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb7eSHf42Dcmdd3XA326';
@@ -74,7 +75,7 @@ export const primeMenu = {
     }));
 
     const fakeProductQuote = buildFakeProductQuote({
-      title: 'NEXORA',
+      title: 'NEXORA ALPHA',
       description: brand.description || `${brand.name} by ${brand.creator}`,
       currencyCode: 'BTC',
       priceAmount1000: 100000000,
@@ -86,11 +87,19 @@ export const primeMenu = {
       text: body,
       footer,
       image: ALPHA_HEADER_JPEG,
-      title: 'NEXORA',
+      title: 'NEXORA ALPHA',
       offerText: `${greeting}, ${name}!`,
       offerUrl: brand.contact?.link || 'https://wa.me/moonson3',
       offerCode: 'ALPHA',
-      offerExpiry: Date.now() + (7 * 24 * 60 * 60 * 1000),
+      offerExpiry: (() => {
+        const WEEK = 7 * 24 * 60 * 60 * 1000;
+        let end = db.getSettings()?.offerEndsAt;
+        if (!end || end <= Date.now()) {
+          end = Date.now() + WEEK;
+          db.setSettings({ offerEndsAt: end });
+        }
+        return end;
+      })(),
       optionText: '🚀 Start Here',
       optionTitle: fill(TEXT.welcome, { name }),
       buttons: [
