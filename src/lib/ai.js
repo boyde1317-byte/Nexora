@@ -3,7 +3,7 @@
 // aiChatControl, aiQuote, aiGroupAutomation, aiapis, chatMemory).
 import fs from 'fs';
 import path from 'path';
-import { buildFakeStickerPackQuote } from './waUtils.js';
+import { buildFakeNewsletterQuote } from './waUtils.js';
 import { getOutgoingKeys, dropOutgoing } from './socket.js';
 import { getAiClient } from '../assets/aiClient.js';
 
@@ -189,10 +189,9 @@ export function disableAiForChat({
 
 // ---- quote strip ----
 export function aiQuoted(m, kind = 'default') {
-  return buildFakeStickerPackQuote({
-    name: '𝗡𝗘𝗫𝗢𝗥𝗔 𝗔𝗟𝗣𝗛𝗔',
-    publisher: '𝗡𝗘𝗫𝗢𝗥𝗔 𝗔𝗟𝗣𝗛𝗔',
-    description: '𝗡𝗘𝗫𝗢𝗥𝗔 𝗔𝗟𝗣𝗛𝗔',
+  return buildFakeNewsletterQuote({
+    newsletterName: '𝗡𝗘𝗫𝗢𝗥𝗔 𝗔𝗟𝗣𝗛𝗔',
+    caption: 'Fast. Stable. Polished.',
   });
 }
 
