@@ -170,7 +170,7 @@ function pairPage() {
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #05070d; --ink: #eaf2f7; --mut: #8b96a8; --dim: #5c6877;
+    --bg: #05070d; --ink: #eaf2f7; --mut: #b6c2d4; --dim: #93a3b8;
     --em: #35e5ff; --em2: #8b5cf6; --card: rgba(255,255,255,.035);
     --line: rgba(255,255,255,.09); --danger: #f87171;
   }
@@ -180,7 +180,7 @@ function pairPage() {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--ink);
     min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 1.4rem 1rem 2.5rem; position: relative; overflow-x: hidden;
+    padding: 1rem 1rem 2rem; position: relative; overflow-x: hidden;
   }
 
   /* ── atmosphere ──────────────────────────────────────────── */
@@ -200,22 +200,22 @@ function pairPage() {
   .wrap { width: 100%; max-width: 460px; }
 
   /* ── top bar ─────────────────────────────────────────────── */
-  nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
   .brand { display: flex; align-items: center; gap: .55rem; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; }
   .brand svg { flex: 0 0 auto; }
-  .brand span { color: var(--mut); font-weight: 500; }
+  .brand span { color: var(--em); font-weight: 600; }
   .pulse { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; color: var(--mut);
             border: 1px solid var(--line); padding: .28rem .7rem; border-radius: 999px; }
   .pulse i { width: 7px; height: 7px; border-radius: 50%; background: var(--em); box-shadow: 0 0 8px var(--em); animation: beat 2s infinite; }
   @keyframes beat { 50% { opacity: .4; } }
 
   /* ── hero ────────────────────────────────────────────────── */
-  .hero { text-align: left; margin-bottom: 1.6rem; }
-  .logo-float { display: block; width: 260px; height: auto; margin: 0 auto 1.1rem; filter: drop-shadow(0 24px 44px rgba(53,229,255,.35)) drop-shadow(0 8px 24px rgba(139,92,246,.4));
+  .hero { text-align: left; margin-bottom: 1.1rem; }
+  .logo-float { display: block; width: 92px; height: auto; margin: 0 0 .7rem; filter: drop-shadow(0 24px 44px rgba(53,229,255,.35)) drop-shadow(0 8px 24px rgba(139,92,246,.4));
     animation: suspense 5s ease-in-out infinite; }
-  @keyframes suspense { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
+  @keyframes suspense { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   .hero h1 {
-    font-family: "Space Grotesk", sans-serif; font-size: 2.05rem; line-height: 1.14;
+    font-family: "Space Grotesk", sans-serif; font-size: 1.9rem; line-height: 1.14;
     font-weight: 700; letter-spacing: -.02em;
   }
   .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--em), var(--em2));
@@ -255,9 +255,9 @@ function pairPage() {
     background: rgba(0,0,0,.35); color: var(--ink); border: 1px solid var(--line);
     border-radius: 13px; outline: none; letter-spacing: 1px; transition: border-color .2s, box-shadow .2s;
   }
-  input[type=tel]::placeholder { color: #3f4a5c; letter-spacing: 1px; }
+  input[type=tel]::placeholder { color: #71829a; letter-spacing: 1px; }
   input[type=tel]:focus { border-color: var(--em); box-shadow: 0 0 0 3px rgba(34,229,132,.15); }
-  .hint { color: #5c6877; font-size: .75rem; margin-top: .45rem; }
+  .hint { color: #a7b6c9; font-size: .8rem; margin-top: .45rem; }
 
   button.cta {
     width: 100%; margin-top: 1.1rem; padding: .95rem; font-size: 1rem; font-weight: 700;
@@ -350,10 +350,18 @@ function pairPage() {
   .tile:hover { border-color: rgba(34,229,132,.45); transform: translateY(-1px); }
   .tile svg { width: 18px; height: 18px; color: #b9c5d4; margin-bottom: .4rem; }
   .t-name { font-size: .82rem; font-weight: 600; color: var(--ink); }
-  .t-sub { font-size: .7rem; color: var(--dim); }
+  .t-sub { font-size: .72rem; color: var(--mut); }
 
-  .footer { text-align: center; color: #47505f; font-size: .74rem; margin-top: 1.8rem; line-height: 1.7; }
-  .footer b { color: #6b7686; }
+  .footer { text-align: center; color: #93a3b8; font-size: .78rem; margin-top: 1.8rem; line-height: 1.7; }
+  .footer b { color: #c4cfdc; }
+  @media (max-width: 480px) {
+    .tiles { grid-template-columns: 1fr; }
+    .stats { gap: .4rem; }
+    .chip { font-size: .7rem; padding: .32rem .65rem; }
+    .hero h1 { font-size: 1.65rem; }
+    .card { padding: 1.15rem; }
+    .digit { width: 32px; height: 42px; font-size: 1.3rem; }
+  }
 </style>
 </head>
 <body>
@@ -365,7 +373,7 @@ function pairPage() {
         <path d="M4 20V4l16 8-16 8z" fill="url(#g)"/><defs>
         <linearGradient id="g" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#35e5ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
       </svg>
-      NEXORA<span>ALPHA</span>
+      NEXORA
     </div>
     <span class="pulse"><i></i>all systems live</span>
   </nav>
@@ -390,9 +398,9 @@ function pairPage() {
     <label for="phone">Your WhatsApp number</label>
     <div class="field">
       <span class="cc">+</span>
-      <input id="phone" type="tel" inputmode="numeric" placeholder="233 5X XXX XXXX" autocomplete="off">
+      <input id="phone" type="tel" inputmode="numeric" placeholder="2335XXXXXXXX" autocomplete="off">
     </div>
-    <p class="hint">Digits only, starting with your country code. No +, spaces or dashes.</p>
+    <p class="hint">Type digits only after the +, starting with your country code — no spaces or dashes.</p>
     <button class="cta" id="btn-start">Get my pairing code</button>
     <p class="msg" id="msg-input"></p>
   </div>

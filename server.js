@@ -161,7 +161,7 @@ app.get('/', (req, res) => {
         .container {
           text-align: center;
           background-color: #171d24;
-          padding: 3rem;
+          padding: 2rem 1.5rem;
           border-radius: 12px;
           border: 1px solid #2d3748;
           box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
@@ -169,7 +169,7 @@ app.get('/', (req, res) => {
           width: 90%;
         }
         h1 { background: linear-gradient(90deg,#35e5ff,#8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 1rem; font-size: 2rem; font-weight: 700; }
-        p { color: #94a3b8; font-size: 1.05rem; line-height: 1.6; margin: 0.5rem 0; }
+        p { color: #b6c2d4; font-size: 1.05rem; line-height: 1.6; margin: 0.5rem 0; }
         .status-badge {
           display: inline-block;
           background-color: rgba(53,229,255,.08);
@@ -181,12 +181,12 @@ app.get('/', (req, res) => {
           border: 1px solid rgba(139,92,246,.45);
           margin-top: 1.5rem;
         }
-        .version { color: #475569; font-size: 0.8rem; margin-top: 1rem; }
+        .version { color: #93a3b8; font-size: 0.8rem; margin-top: 1rem; }
       </style>
     </head>
     <body>
       <div class="container">
-        <img src="${ALPHA_LOGO_DATA_URI}" alt="NEXORA" style="width:260px;max-width:80%;height:auto;filter:drop-shadow(0 24px 44px rgba(53,229,255,.35)) drop-shadow(0 8px 24px rgba(139,92,246,.4));animation:suspense 5s ease-in-out infinite;">
+        <img src="${ALPHA_LOGO_DATA_URI}" alt="NEXORA" style="width:110px;max-width:40%;height:auto;filter:drop-shadow(0 24px 44px rgba(53,229,255,.35)) drop-shadow(0 8px 24px rgba(139,92,246,.4));animation:suspense 5s ease-in-out infinite;">
         <style>@keyframes suspense{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}</style>
         <h1>NEXORA</h1>
         <p>${brand.description}</p>
