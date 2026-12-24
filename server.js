@@ -146,7 +146,7 @@ app.get('/', (req, res) => {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>NEXORA</title>
+      <title>NEXORA ALPHA</title>
       <style>
         body {
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -188,7 +188,7 @@ app.get('/', (req, res) => {
       <div class="container">
         <img src="${ALPHA_LOGO_DATA_URI}" alt="NEXORA" style="width:110px;max-width:40%;height:auto;filter:drop-shadow(0 24px 44px rgba(53,229,255,.35)) drop-shadow(0 8px 24px rgba(139,92,246,.4));animation:suspense 5s ease-in-out infinite;">
         <style>@keyframes suspense{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}</style>
-        <h1>NEXORA</h1>
+        <h1>NEXORA ALPHA</h1>
         <p>${brand.description}</p>
         <p>${fill(TEXT.createdBy, { creator: brand.creator, core: brand.core })}</p>
         <div class="status-badge">${fill(TEXT.statusReady, { core: brand.core })}</div>
