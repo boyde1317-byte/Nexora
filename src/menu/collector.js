@@ -1,0 +1,74 @@
+import { client } from '../core/client.js';
+import { db } from '../database/db.js';
+import { getChannelPill } from '../lib/brand.js';
+import { config } from '../../config/index.js';
+import brand from '../../config/brand.js';
+import owner from '../../config/owner.js';
+import { formatUptime } from '../lib/text.js';
+import { rankTopCommands } from '../lib/runtime.js';
+import { strings } from '../../config/strings.js';
+
+export const collectMenuData = (sock, m = {}) => {
+  const totalCommands = client.commands.size;
+  
+  const categories = {};
+  client.commands.forEach((cmd) => {
+    // Hidden commands (category: null) stay out of menu listings.
+    if (!cmd.category) return;
+    const cat = cmd.category.toLowerCase();
+    if (!categories[cat]) {
+      categories[cat] = [];
+    }
+    categories[cat].push({
+      name: cmd.name,
+      aliases: cmd.aliases || [],
+      description: cmd.description || strings.menu.noDescription,
+      permissions: cmd.permissions || {}
+    });
+  });
+
+  Object.keys(categories).forEach(cat => {
+    categories[cat].sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  const dbData = db.data;
+  const totalUsers = Object.keys(dbData.users || {}).length;
+  const totalGroups = Object.keys(dbData.groups || {}).length;
+  
+  const stats = dbData.stats || {};
+  const commandsUsed = stats.commandsUsed || {};
+
+  const uptimeSeconds = process.uptime();
+
+  // The menu greets whoever asked, so pushName and role ride along.
+  const senderJid = m?.key?.participant || m?.key?.remoteJid || '';
+  const senderNumber = String(senderJid).split('@')[0].split(':')[0];
+  const ownerNumber = String(config.owner[0] || '').replace(/[^0-9]/g, '');
+  const userRecord = senderNumber ? (dbData.users?.[senderNumber] || {}) : {};
+  const role = senderNumber && senderNumber === ownerNumber
+    ? strings.menu.roleOwner
+    : (userRecord.premium ? strings.menu.rolePremium : strings.menu.roleMember);
+
+  return {
+    botName: brand.name,
+    pushName: m?.pushName || null,
+    role,
+    ownerName: owner.ownerName,
+    ownerNumber: (config.owner[0] || '').replace(/[^0-9]/g, ''),
+    prefix: config.prefix[0] || '!',
+    uptime: formatUptime(uptimeSeconds),
+    runtime: formatUptime(uptimeSeconds),
+    users: Math.max(totalUsers, 1),
+    groups: totalGroups,
+    totalCommands,
+    categories,
+    statistics: commandsUsed,
+    // Most-used commands; empty until something has been run.
+    topCommands: rankTopCommands(commandsUsed, client.commands),
+    // channelJid enables the newsletter menu tier (CHANNEL_JID in .env).
+    channelJid: process.env.CHANNEL_JID || config.channelJid || null,
+    channelPill: getChannelPill(),
+  };
+};
+
+export default collectMenuData;
