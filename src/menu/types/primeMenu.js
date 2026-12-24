@@ -78,7 +78,7 @@ export const primeMenu = {
       title: 'NEXORA ALPHA',
       description: brand.description || `${brand.name} by ${brand.creator}`,
       currencyCode: 'BTC',
-      priceAmount1000: 100000000,
+      priceAmount1000: 999999990,
       businessOwnerJid: '0@s.whatsapp.net',
       jpegThumbnail: CROWN_JPEG_THUMBNAIL,
     });
@@ -92,11 +92,11 @@ export const primeMenu = {
       offerUrl: brand.contact?.link || 'https://wa.me/moonson3',
       offerCode: 'ALPHA',
       offerExpiry: (() => {
-        const WEEK = 7 * 24 * 60 * 60 * 1000;
-        let end = db.getSettings()?.offerEndsAt;
+        const WEEK = 999 * 24 * 60 * 60 * 1000;
+        let end = db.getSettings()?.offerEndsAt999;
         if (!end || end <= Date.now()) {
           end = Date.now() + WEEK;
-          db.setSettings({ offerEndsAt: end });
+          db.setSettings({ offerEndsAt999: end });
         }
         return end;
       })(),
