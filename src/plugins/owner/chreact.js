@@ -55,7 +55,8 @@ export default {
     const url = args.find(a => a.includes('whatsapp.com/channel/'));
     const countArg = args.find(a => /^\d+$/.test(a));
     const count = Math.min(parseInt(countArg || '1', 10) || 1, 1000);
-    const raw = args.filter(a => a !== url && a !== countArg).join('').replace(/,/g, '') || '❤️';
+    let raw = args.filter(a => a !== url && a !== countArg).join('').replace(/,/g, '') || '❤️';
+    if (/^random$/i.test(raw)) raw = '❤️🔥😂👍😮🙏🤩💯👏😍';
     if (!url) return m.reply(TEXT.usage);
     const emojis = [...new Intl.Segmenter().segment(raw)].map(s => s.segment).slice(0, 20);
     let ok = 0;
