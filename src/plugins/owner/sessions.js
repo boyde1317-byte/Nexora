@@ -4,7 +4,7 @@ import { fill } from '../../../config/strings.js';
 
 // Edit text here
 const TEXT = {
-  noExtraSessionsYet: "*No extra sessions yet.*\n\nLink one with `{prefix}pair <number with country code>`.",
+  noExtraSessionsYet: "*No extra sessions yet.*\n\nLink one from the web pairing page — `{prefix}pair` opens it.",
   linkedSessions: "🔗 LINKED SESSIONS",
   nexoraCountMaxSessions: "NEXORA • {count}/{max} sessions",
   linkedSessionsCountMax: `*LINKED SESSIONS ({count}/{max})*

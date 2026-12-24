@@ -1,23 +1,10 @@
 /**
  * pairWeb.js — free self-service web pairing for the NEXORA Telegram port.
  *
- * Same idea as the `tg:` pseudo-JID: the web is just another surface over
- * the existing session engine. Two modes (WEB_PAIR_MODE):
- *
- *   'free' (default) — instant: visitor enters a number, pairSession()
- *      spawns with NO notifyJid, WhatsApp issues the code, and it is shown
- *      ONLY on the page to the holder of a one-time polling token. Honors
- *      the fleet cap and relays pairSession's errors verbatim.
- *
- *   'request' — gated: the visitor's request files into the SHARED approval
- *      queue (the same one Telegram /pair fallback and WhatsApp .pair feed):
- *      an Approve/Deny card lands with the Telegram admins and shows in
- *      .pairrequests. The request's dmJid is `web:<token>` — a pseudo-JID
- *      like `tg:<chat_id>`: notifyMain can't deliver to it (fails silently,
- *      by design), so the pairing code never leaves the server; once an
- *      admin approves, pairSession(phone, { notifyJid: 'web:<token>' })
- *      starts, the code lands in the session entry, and the page's poller
- *      picks it up via getPairingState().
+ * Web-only pairing: visitor enters a number, pairSession() spawns with
+ * NO notifyJid, WhatsApp issues the code, and it is shown ONLY on the
+ * page to the holder of a one-time polling token. Honors the fleet cap
+ * and relays pairSession's errors verbatim.
  *
  * Abuse controls (mounted OUTSIDE the general /api limiter, stricter ones):
  *   - POST start: 3 attempts / IP / 10 min; status: 150 polls / IP / 10 min
@@ -39,10 +26,7 @@ import {
   MAX_EXTRA_SESSIONS,
   listSessions,
   getPairingState,
-  notifyStatus,
   pairSession,
-  addPairRequest,
-  peekPairRequest,
 } from '../core/sessionManager.js';
 
 const router = express.Router();
@@ -64,7 +48,7 @@ const pollLimiter = rateLimit({
   message: { error: 'Too many requests. Reload the page and try again.' },
 });
 
-// ── Polling tokens: token → { phone, ts, mode } ──────────────────────────────
+// ── Polling tokens: token → { phone, ts } ──────────────────────────────
 const webPairs = new Map();
 const TOKEN_TTL_MS = 10 * 60 * 1000;
 
@@ -75,20 +59,19 @@ function pruneTokens() {
   }
 }
 
-// ── API: slots + mode (drives the page copy) ─────────────────────────────────
+// ── API: slots (drives the page copy) ─────────────────────────────────
 router.get('/pair/api/slots', (req, res) => {
-  if (!config.webPair.enabled) return res.json({ enabled: false, mode: 'off', used: 0, max: 0, free: 0 });
+  if (!config.webPair.enabled) return res.json({ enabled: false, used: 0, max: 0, free: 0 });
   const used = listSessions().filter((s) => s.active || s.status === 'reconnecting').length;
   res.json({
     enabled: true,
-    mode: config.webPair.mode === 'request' ? 'request' : 'free',
     used,
     max: MAX_EXTRA_SESSIONS,
     free: Math.max(0, MAX_EXTRA_SESSIONS - used),
   });
 });
 
-// ── API: start a pairing (free) or file a request (request mode) ──────────────
+// ── API: start a pairing ──────────────
 router.post('/pair/api/start', startLimiter, async (req, res) => {
   if (!config.webPair.enabled) {
     return res.status(503).json({ error: 'Web pairing is currently disabled by the operator.' });
@@ -101,36 +84,17 @@ router.post('/pair/api/start', startLimiter, async (req, res) => {
   }
 
   const token = crypto.randomUUID();
-  const mode = config.webPair.mode === 'request' ? 'request' : 'free';
 
   try {
-    if (mode === 'request') {
-      // Files into the SAME queue Telegram /pair fallback and WhatsApp .pair
-      // use — admins get the Approve/Deny card, .pairrequests lists it.
-      // dmJid 'web:<token>': deliverable to nobody (by design) — the code
-      // reaches the visitor only through the token-bound status endpoint.
-      addPairRequest(phone, { dmJid: `web:${token}`, chatJid: null, name: 'Web pairing page' });
-      // Ping the admins the same way the WhatsApp .pair flow does: super
-      // owner DM + Telegram mirror (notifyStatus handles both surfaces and
-      // never throws; the queue is shared, so /pairapprove and .pairapprove
-      // both work on it).
-      notifyStatus(null,
-        `📶 *PAIRING REQUEST (web)*\n\n` +
-        `Number: +${phone}\n` +
-        `Requested by: Web pairing page\n\n` +
-        `Approve: .pairapprove ${phone} · Deny: .pairdeny ${phone}\n` +
-        `Requests expire after ~15 minutes.`);
-    } else {
-      // Instant: no notifyJid → the code never goes to WhatsApp/Telegram,
-      // only to this visitor via their polling token.
-      await pairSession(phone, { pairedBy: 'web' });
-    }
+    // Instant: no notifyJid → the code never goes to WhatsApp/Telegram,
+    // only to this visitor via their polling token.
+    await pairSession(phone, { pairedBy: 'web' });
   } catch (err) {
     return res.status(409).json({ error: err.message || 'Pairing could not be started. Try again.' });
   }
 
-  webPairs.set(token, { phone, ts: Date.now(), mode });
-  res.json({ token, phone, mode });
+  webPairs.set(token, { phone, ts: Date.now() });
+  res.json({ token, phone });
 });
 
 // ── API: poll pairing state ──────────────────────────────────────────────────
@@ -142,18 +106,8 @@ router.get('/pair/api/status', pollLimiter, (req, res) => {
     return res.status(404).json({ phase: 'expired', error: 'This pairing session expired. Start again.' });
   }
 
-  // Request mode: still queued behind admin approval?
-  if (rec.mode === 'request' && peekPairRequest(rec.phone)) {
-    return res.json({ phase: 'pending', phone: rec.phone });
-  }
-
   const s = getPairingState(rec.phone);
   if (!s) {
-    // Request mode: the queue entry is gone and no session exists → denied
-    // or expired (~15 min TTL). In free mode this is just "still starting".
-    if (rec.mode === 'request') {
-      return res.json({ phase: 'denied', phone: rec.phone, error: 'Your request was declined or expired.' });
-    }
     return res.json({ phase: 'starting' });
   }
 
@@ -557,16 +511,6 @@ function pairPage() {
     var el = $('slots');
     if (!d.enabled) { el.textContent = 'pairing paused'; el.classList.add('full'); return; }
     if (d.free === 0) { el.textContent = 'pairing is full right now — try again soon'; el.classList.add('full'); }
-    if (d.mode === 'request') {
-      var steps = $('steps');
-      steps.children[1].innerHTML = 'An admin reviews your request — usually within minutes. Keep this page open.';
-      steps.children[2].innerHTML = 'Once approved, your 8-digit code appears right here.';
-      var li = document.createElement('li');
-      li.setAttribute('data-n', '4');
-      li.innerHTML = '<span>On your phone: <b>WhatsApp → Linked devices → Link a device</b>, then <b>Link with phone number instead</b> and type the code.</span>';
-      steps.appendChild(li);
-      $('btn-start').textContent = 'Request my code';
-    }
   }).catch(function () {});
 
   $('btn-start').addEventListener('click', startPair);
@@ -636,18 +580,6 @@ function pairPage() {
         spin.style.display = 'none';
         $('btn-retry').classList.remove('hidden');
       }
-    } else if (phase === 'pending') {
-      setStep(1);
-      spin.style.display = 'block';
-      codeBox.classList.add('hidden');
-      title.textContent = 'Request sent — waiting for approval';
-      sub.textContent = 'An admin has been notified. This page updates automatically the moment your request is approved (requests expire after ~15 minutes).';
-    } else if (phase === 'denied') {
-      spin.style.display = 'none';
-      codeBox.classList.add('hidden');
-      title.textContent = 'Request not approved';
-      sub.textContent = (data && data.error) ? data.error : 'Your request was declined or expired.';
-      $('btn-retry').classList.remove('hidden');
     } else if (phase === 'code') {
       setStep(2);
       spin.style.display = 'none';

@@ -21,7 +21,7 @@ import { fill } from '../../config/strings.js';
 
 // Edit text here
 const TEXT = {
-  pairingFailed: '⚠️ Pairing for +{phone} did not complete ({reason}). Run {prefix}pair {phone} again for a fresh code.',
+  pairingFailed: '⚠️ Pairing for +{phone} did not complete ({reason}). Open the web pairing page ({prefix}pair) for a fresh code.',
   codeExpired: 'code expired / not entered',
   pairingCode: '🔑 *Pairing code for +{phone}:* *{code}*\n\nOn that phone: WhatsApp → Settings → Linked Devices → Link a Device → *Link with phone number instead*, then enter the code.\nDigits only — WhatsApp adds the dash itself. Code expires in a couple of minutes; I will confirm here when it links.',
   pairingFooter: '{botName} • Pairing',
@@ -30,16 +30,13 @@ const TEXT = {
   linked: '🎉 +{phone} is now linked and online{namePart} — it now runs as its own {botName} bot: commands its owner types in groups or their self-chat get full bot replies (owner-only and private-mode gates apply to that owner number).',
   linkedAs: ' as *{name}*',
   backOnline: '🟢 +{phone} is back online.',
-  loggedOut: '🚫 +{phone} was logged out (device removed on that phone or by WhatsApp) — session files cleaned. Re-link with {prefix}pair {phone}.',
+  loggedOut: '🚫 +{phone} was logged out (device removed on that phone or by WhatsApp) — session files cleaned. Re-link from the web pairing page ({prefix}pair).',
   freshCode: '🔄 Connection hiccup while waiting for the code for +{phone} — generating a *fresh pairing code* now (any earlier code is invalid). It arrives next; enter the NEW one.',
   socketClosed: 'socket closed (status {status}) before the code was entered{retriesPart}',
   socketClosedRetries: ' (after {count} auto-{retryWord})',
-  reconnectFailed: '⚠️ +{phone} failed to reconnect {count} times — session dropped. Re-link with {prefix}pair {phone}.',
-  invalidPhone: 'That does not look like a valid phone number — include the country code, e.g. `{prefix}pair 2335XXXXXXXX`.',
+  reconnectFailed: '⚠️ +{phone} failed to reconnect {count} times — session dropped. Re-link from the web pairing page ({prefix}pair).',
+  invalidPhone: 'That does not look like a valid phone number — include the country code, e.g. 2335XXXXXXXX.',
   alreadyPaired: '+{phone} is already paired — remove it first with {prefix}delsession {phone}.',
-  sessionLimitRequests: 'Session limit reached ({max}) — no new pairing requests accepted.',
-  tooManyRequests: 'Too many pending pairing requests — wait for the owner to clear the queue ({prefix}pairrequests).',
-  pendingRequest: 'You already have a pending request for +{phone} — wait for it to be approved, denied, or expire (~15 min) before requesting another.',
   mainNumber: 'That is the main bot number — it is already running here.',
   alreadyLinked: '+{phone} is already linked and online. Use {prefix}delsession {phone} first if you want to re-pair it.',
   codeJustIssued: 'A pairing code for +{phone} was just issued and is still waiting to be entered.',
@@ -526,69 +523,6 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
  * as a follow-up message to `notifyJid` once WA issues it, because the code
  * only exists after the socket's WS session is live.
  */
-// ── Pairing requests (interactive approval flow) ─────────────────────────────
-// .pair by anyone EXCEPT the super owner files a request here; the super
-// owner gets an interactive Approve/Deny card in their DM (.pairapprove /
-// .pairdeny / .pairrequests). In-memory by design — requests live for
-// minutes, not across restarts.
-const pairRequests = new Map(); // phone → { phone, dmJid, chatJid, name, ts }
-const PAIR_REQUEST_TTL_MS = 15 * 60 * 1000;
-const MAX_PAIR_REQUESTS = 10;
-
-function prunePairRequests() {
-  const now = Date.now();
-  for (const [phone, req] of pairRequests) {
-    if (now - req.ts > PAIR_REQUEST_TTL_MS) pairRequests.delete(phone);
-  }
-}
-
-/**
- * File a pairing request from a non-super-owner user. Throws with a plain
- * message on validation failure; returns { phone, duplicate } otherwise.
- */
-export function addPairRequest(rawPhone, { dmJid, chatJid, name }) {
-  prunePairRequests();
-  const phone = normalizePhone(rawPhone);
-  if (phone.length < 7) {
-    throw new Error(fill(TEXT.invalidPhone, { prefix: prefix() }));
-  }
-  if (sessions.has(phone)) {
-    throw new Error(fill(TEXT.alreadyPaired, { phone, prefix: prefix() }));
-  }
-  if (sessions.size >= MAX_EXTRA_SESSIONS) {
-    throw new Error(fill(TEXT.sessionLimitRequests, { max: MAX_EXTRA_SESSIONS }));
-  }
-  if (pairRequests.has(phone)) return { phone, duplicate: true };
-  if (pairRequests.size >= MAX_PAIR_REQUESTS) {
-    throw new Error(fill(TEXT.tooManyRequests, { prefix: prefix() }));
-  }
-  // One pending request per REQUESTER: a user can't queue several numbers
-  // at once — the super owner handles one decision at a time.
-  const mine = [...pairRequests.values()].find(r => r.dmJid === dmJid);
-  if (mine) {
-    throw new Error(fill(TEXT.pendingRequest, { phone: mine.phone }));
-  }
-  pairRequests.set(phone, { phone, dmJid, chatJid, name, ts: Date.now() });
-  return { phone, duplicate: false };
-}
-
-/** Pending requests (TTL-pruned, newest first). */
-export function getPairRequests() {
-  prunePairRequests();
-  return [...pairRequests.values()].sort((a, b) => b.ts - a.ts);
-}
-
-/** Look up a pending request by id/phone WITHOUT consuming it. */
-export function peekPairRequest(idOrPhone) {
-  prunePairRequests();
-  return pairRequests.get(normalizePhone(idOrPhone)) || null;
-}
-
-/** Consume (remove) a pending request — only after it was acted on. */
-export function removePairRequest(idOrPhone) {
-  return pairRequests.delete(normalizePhone(idOrPhone));
-}
-
 export async function pairSession(rawPhone, { notifyJid } = {}) {
   const phone = normalizePhone(rawPhone);
   if (phone.length < 7) {
