@@ -57,9 +57,18 @@ import { trackSpam, resetSpam, enforceSpam } from '../lib/antispam.js';
 async function spamExempt(m, sender, sock, whitelist = []) {
   if (m.fromMe || await m.isOwner) return true;
   if (whitelist.includes(sender)) return true;
-  const num = String(sender).split('@')[0].split(':')[0];
+  let num = String(sender).split('@')[0].split(':')[0];
+  // LID senders hide the phone — resolve it, or our own companion
+  // session looks like a stranger and antispam kicks it (2026-12-25).
+  if (String(sender).endsWith('@lid')) {
+    try {
+      const id = await resolveDisplayIdentity(sock, sender, m.from);
+      if (id?.number) num = id.number;
+    } catch (_) {}
+  }
   const self = String(sock.user?.id || '').split('@')[0].split(':')[0];
   if (num && num === self) return true;
+  if ((config.owner || []).map(String).includes(num)) return true;
   try {
     const { getLinkedBotPhones } = await import('../core/sessionManager.js');
     return getLinkedBotPhones().includes(num);
@@ -552,7 +561,7 @@ try {
         // ── Anti-bot: detect and remove bot accounts ──
         if (guard.antibot?.on) {
           const whitelist = Array.isArray(guard.antibot.whitelist) ? guard.antibot.whitelist : [];
-          if (!whitelist.includes(sender)) {
+          if (!whitelist.includes(sender) && !await spamExempt(m, sender, sock, whitelist)) {
             const known = new Set([...client.commands.keys()]);
             for (const [alias, primary] of client.aliases) { known.add(alias); known.add(primary); }
             const nameHit   = isBotName(rawMessage.pushName);
