@@ -1,5 +1,5 @@
 // Extra linked sessions: each paired number runs as its own bot for its
-// owner (groups + self-chat only, never private DMs with others).
+// owner (groups, self-chat, and owner DMs with others).
 // Pairing codes are requested only after the qr event; one code per
 // socket lifetime; stale creds from a failed link are cleared on retry.
 import { resolveWaVersion } from './waVersion.js';
@@ -472,15 +472,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
       // Never re-process our own outgoing sends (echo guard, see header).
       if (sentIds.has(key.id)) continue;
 
-      // fromMe here = the paired account's own messages. Full-bot mode runs
-      // their commands in groups and their self-chat ONLY — never in their
-      // private chats with other people, where a bot reply would leak into
-      // the owner's personal conversations.
-      if (key.fromMe) {
-        const isGroup  = key.remoteJid.endsWith('@g.us');
-        const selfChat = key.remoteJid.split('@')[0].split(':')[0] === phone;
-        if (!isGroup && !selfChat) continue;
-      }
+      // Owner DMs with others allowed (moonson 2026-12-25); echo guard above stops self-replies.
 
       // Cross-bot guard: skip messages authored by the main bot or another
       // linked session, so paired bots never react to each other's replies
