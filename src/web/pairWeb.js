@@ -27,6 +27,7 @@ import {
   listSessions,
   getPairingState,
   pairSession,
+  removeSession,
 } from '../core/sessionManager.js';
 
 const router = express.Router();
@@ -69,6 +70,16 @@ router.get('/pair/api/slots', (req, res) => {
     max: MAX_EXTRA_SESSIONS,
     free: Math.max(0, MAX_EXTRA_SESSIONS - used),
   });
+});
+
+// ── API: owner remove session (token-guarded) ──────────────
+router.post('/pair/api/remove', async (req, res) => {
+  const token = process.env.SESSION_ADMIN_TOKEN;
+  if (!token || req.headers['x-session-token'] !== token) return res.status(403).json({ error: 'forbidden' });
+  try {
+    const out = await removeSession(req.body?.phone || '');
+    res.json({ ok: true, ...out });
+  } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
 // ── API: start a pairing ──────────────

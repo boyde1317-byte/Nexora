@@ -451,6 +451,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
       const delay = Math.round(baseDelay * (0.75 + Math.random() * 0.5));
       console.log(`[SESSION] +${phone} reconnect attempt ${attempts} in ${delay / 1000}s`);
       setTimeout(() => {
+        if (!sessions.has(phone)) return; // removed while waiting
         spawnSessionSocket(phone, 'resume', notifyJid).catch((err) => {
           console.error(`[SESSION] +${phone} reconnect failed:`, err.message || err);
         });
