@@ -167,6 +167,15 @@ export async function connectToWhatsApp() {
     }
   }
 
+  // Web-pairing-only deployment: no main session, no QR loop burning cycles.
+  if (!config.pairing.enabled && !fs.existsSync(path.join(sessionDir, 'creds.json'))) {
+    if (!mainUnpairedNoticed) {
+      mainUnpairedNoticed = true;
+      console.log('[CONNECTION] Main pairing disabled and no saved main session — extras only.');
+    }
+    return null;
+  }
+
   // Resolve the WAWeb version the socket advertises (see core/waVersion.js).
   const { version, source: versionSource } = await resolveWaVersion({ fetchLatest: fetchLatestBaileysVersion });
   console.log(`[CONNECTION] Using WA version: ${version.join('.')} (${versionSource})`);

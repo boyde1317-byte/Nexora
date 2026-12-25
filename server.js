@@ -13,6 +13,7 @@ import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { connectToWhatsApp, getConnectionState } from './src/core/connection.js';
+import { listSessions } from './src/core/sessionManager.js';
 import { client } from './src/core/client.js';
 import { assetManager } from './src/assets/assetManager.js';
 import { db } from './src/database/db.js';
@@ -213,13 +214,14 @@ app.get('/api/health', (req, res) => {
   const connection = getConnectionState();
 
   res.json({
-    status: connection.current === 'connected' ? 'healthy' : 'degraded',
+    status: (connection.current === 'connected' || listSessions().some((x) => x.active)) ? 'healthy' : 'degraded',
     version: brand.version,
     uptime: process.uptime(),
     uptimeFormatted: formatUptime(process.uptime()),
     botActive: !!client.socket,
     botConnected: connection.current === 'connected' && !!client.socket?.user,
     botName: client.socket?.user?.name || null,
+    sessions: listSessions().map((x) => ({ ...x, phone: x.phone.slice(0, 4) + '•••' + x.phone.slice(-2) })),
     whatsapp: {
       state: connection.current,
       lastIncomingTime: connection.lastIncomingTime,

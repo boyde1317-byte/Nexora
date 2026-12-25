@@ -77,8 +77,9 @@ const PAIRING_WINDOW_MS = 3 * 60 * 1000;
 
 /** Reconnect backoff for already-linked sessions. */
 const RECONNECT_BASE_MS = 5000;
-const RECONNECT_MAX_MS = 60000;
-const RECONNECT_MAX_ATTEMPTS = 10;
+const RECONNECT_MAX_MS = 300000; // cap delay at 5min, retry forever
+const WATCHDOG_MS = 60000;
+const ZOMBIE_MS = 10 * 60 * 1000; // online but silent + probe fails -> respawn
 
 /** Root folder for extra-session auth state. */
 function extrasRoot() {
@@ -173,6 +174,9 @@ export function listSessions() {
       name: s.name || null,
       status: s.status,
       connectedAt: s.connectedAt || null,
+      lastIncomingAt: s.lastIncomingAt || null,
+      lastProbeAt: s.lastProbeAt || null,
+      reconnectAttempts: s.reconnectAttempts || 0,
       lastError: s.lastError || null,
       active: s.status === 'online',
     });
@@ -240,6 +244,9 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
   });
 
   entry.sock = sock;
+  entry.generation = (entry.generation || 0) + 1;
+  const generation = entry.generation;
+  entry.lastIncomingAt = entry.lastIncomingAt || null;
 
 
   // The CRM archive needs the same treatment: linked numbers serve the chats
@@ -347,6 +354,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
       entry.jid = sock.user?.id || `${phone}@s.whatsapp.net`;
       entry.name = sock.user?.name || null;
       entry.connectedAt = Date.now();
+      entry.lastProbeAt = Date.now();
       entry.reconnectAttempts = 0;
       entry.everOnline = true;
       if (phase === 'pairing' || firstLink) {
@@ -438,11 +446,6 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
       entry.sock = null;
       const attempts = (entry.reconnectAttempts || 0) + 1;
       entry.reconnectAttempts = attempts;
-      if (attempts > RECONNECT_MAX_ATTEMPTS) {
-        sessions.delete(phone);
-        await notifyStatus(notifyJid, fill(TEXT.reconnectFailed, { phone, count: RECONNECT_MAX_ATTEMPTS, prefix: prefix() }));
-        return;
-      }
       const baseDelay = Math.min(RECONNECT_BASE_MS * Math.pow(2, attempts - 1), RECONNECT_MAX_MS);
       // ±25% jitter desynchronizes the fleet after a shared network blip
       const delay = Math.round(baseDelay * (0.75 + Math.random() * 0.5));
@@ -460,6 +463,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
     if (chatUpdate.type !== 'notify') return;
     // Crash-payload gate: same drop policy as the main connection
     // (src/core/payloadSanitizer.js) — extras are equally targetable.
+    entry.lastIncomingAt = Date.now();
     const incoming = filterCrashPayloads(chatUpdate.messages, `+${phone}`);
     for (const rawMessage of incoming) {
       const key = rawMessage?.key;
@@ -515,6 +519,46 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
   });
 
   return sock;
+}
+
+async function respawnSession(phone, reason) {
+  const entry = sessions.get(phone);
+  if (!entry || entry.status === 'awaiting_code') return;
+  console.warn(`[SESSION] +${phone} watchdog respawn: ${reason}`);
+  entry.status = 'reconnecting';
+  const old = entry.sock;
+  entry.sock = null;
+  try { old?.ev?.removeAllListeners(); } catch (_) {}
+  try { old?.end(undefined); } catch (_) {}
+  try { await spawnSessionSocket(phone, 'resume', null); }
+  catch (err) { console.error(`[SESSION] +${phone} respawn failed:`, err.message || err); }
+}
+
+let watchdogTimer = null;
+export function startSessionWatchdog() {
+  if (watchdogTimer) return;
+  watchdogTimer = setInterval(async () => {
+    for (const [phone, entry] of sessions.entries()) {
+      if (entry.status !== 'online' || !entry.sock) continue;
+      const wsState = entry.sock.ws?.readyState;
+      if (wsState !== undefined && wsState !== 1) {
+        await respawnSession(phone, `ws readyState=${wsState}`);
+        continue;
+      }
+      // Probe: presence update must round-trip. Silent + probe fail = zombie.
+      try {
+        await Promise.race([
+          entry.sock.sendPresenceUpdate('available'),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('probe timeout')), 15000)),
+        ]);
+        entry.lastProbeAt = Date.now();
+      } catch (err) {
+        const silentFor = Date.now() - (entry.lastIncomingAt || entry.connectedAt || 0);
+        if (silentFor > ZOMBIE_MS) await respawnSession(phone, `probe failed (${err.message}), silent ${Math.round(silentFor/60000)}m`);
+      }
+    }
+  }, WATCHDOG_MS);
+  watchdogTimer.unref?.();
 }
 
 /**
@@ -578,6 +622,7 @@ export async function pairSession(rawPhone, { notifyJid } = {}) {
  * Reconnect every saved (already-linked) extra session at boot.
  */
 export async function resumeExtraSessions() {
+  startSessionWatchdog();
   if (resuming) return;
   resuming = true;
   try {
