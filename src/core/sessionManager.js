@@ -110,7 +110,7 @@ function normalizePhone(raw) {
 function isRegistered(dir) {
   try {
     const creds = JSON.parse(fs.readFileSync(path.join(dir, 'creds.json'), 'utf8'));
-    return Boolean(creds?.registered);
+    return Boolean(creds?.registered || creds?.me?.id);
   } catch (_) {
     return false;
   }
