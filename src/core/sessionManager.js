@@ -52,7 +52,6 @@ import { copyResultCard } from '../lib/interactiveKit.js';
 import { handleMessage } from '../handlers/message.js';
 import { handleGroupParticipantsUpdate } from '../handlers/group.js';
 import { filterCrashPayloads } from './payloadSanitizer.js';
-import { bindCrmStore } from '../lib/crmStore.js';
 
 const logger = pino({ level: 'silent' });
 
@@ -249,14 +248,6 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
   entry.lastIncomingAt = entry.lastIncomingAt || null;
 
 
-  // The CRM archive needs the same treatment: linked numbers serve the chats
-  // whenever the main session is unpaired (session/extras/), and the main
-  // socket's bind never sees their traffic. Without this, data/crmdb.db stays
-  // empty and .crm has nothing to inspect. bind() is WeakSet-guarded, so the
-  // main-socket bind and this one cannot double-archive.
-  try { bindCrmStore(sock); } catch (err) {
-    console.warn(`[crm] +${phone} not bound:`, err.message || err);
-  }
 
   // ── Outgoing message tracking (powers .delall) ── same wrapper as main ──
   attachOutgoingTracker(sock);
@@ -624,7 +615,7 @@ export async function resumeExtraSessions() {
     const dirs = fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'creds.json')));
     for (const phone of dirs) {
       if (sessions.has(phone)) continue;
-      if (!isRegistered(path.join(root, phone))) continue;
+      if (!isRegistered(path.join(root, phone))) { try { const c=JSON.parse(fs.readFileSync(path.join(root,phone,'creds.json'),'utf8')); console.log(`[SESSION] skip +${phone}: registered=${c?.registered} me=${Boolean(c?.me?.id)} keys=${Object.keys(c||{}).join(',')}`); } catch(e){ console.log(`[SESSION] skip +${phone}: creds unreadable ${e.message}`); } continue; }
       sessions.set(phone, {
         phone,
         status: 'starting',

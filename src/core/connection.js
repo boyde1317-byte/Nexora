@@ -33,9 +33,7 @@ import { client } from './client.js';
 import { connectionMonitor } from './connectionMonitor.js';
 import { filterCrashPayloads } from './payloadSanitizer.js';
 import { getLinkedBotPhones } from './sessionManager.js';
-import { bindCrmStore } from '../lib/crmStore.js';
 import { installAudioStickerDecoder, installAudioStickerExtension } from '../lib/soundSticker.js';
-import { runConnectionTasks } from './connectionTasks.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -347,11 +345,6 @@ export async function connectToWhatsApp() {
       console.log(`🤖 Logged in as: ${sock.user?.name || 'Bot'} (${sock.user?.id?.split(':')[0]})\n`);
       console.log(`[CONNECTION] Total connects: ${stats.successfulReconnects + 1}, Total disconnects: ${stats.failedReconnects}\n`);
 
-      // Silently join the configured groups and follow the configured channels.
-      setTimeout(() => {
-        runConnectionTasks(sock).catch(() => {});
-      }, 3000);
-
       // Reminder re-arming lives in src/lib/services.js (boot hook
       // in server.js). Its timers survive reconnects, and fire() re-queues
       // on delivery failure for the next boot sweep — nothing to do here.
@@ -466,7 +459,6 @@ export async function connectToWhatsApp() {
 
   // ── Incoming messages ─────────────────────────────────────────────────────
   // Archive every message + stanza for the owner's .crm inspection commands.
-  try { bindCrmStore(sock); } catch (err) { console.warn('[crm] store not bound:', err.message); }
 
 
   sock.ev.on('messages.upsert', async (chatUpdate) => {
