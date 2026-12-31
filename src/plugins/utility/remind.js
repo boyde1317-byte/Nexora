@@ -20,7 +20,7 @@ const TEXT = {
   message5: 'Reminder `{id}` cancelled.',
   message6: '{n} reminder{value} cleared.',
   empty3: 'You had no active reminders.',
-  message7: '*Usage*\n• `{prefix}remind 30m Check the oven`\n• `{prefix}remind 2h30m Call mom`\n• `{prefix}remind 1d Submit the report`\n\n*Manage*\n• `{prefix}remind list` — pending reminders\n• `{prefix}remind cancel <ID>`\n• `{prefix}remind clear`\n\n_Reminders survive bot restarts; anything that comes due while I am offline is delivered up to 24h late._',
+  message7: 'Usage: `{prefix}remind 30m <text>`',
   message8: '⏰ REMIND',
   message9: 'Start with a duration like `30m`, `2h`, `1d` — then the text. Example: `{prefix}remind 15m Stretch`.',
   message10: 'Add a message: `{prefix}remind 15m Stretch`.',

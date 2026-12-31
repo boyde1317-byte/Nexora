@@ -10,7 +10,7 @@ const TEXT = {
   message: 'Give me a paste link or id: `{prefix}getpaste https://pastebin.com/xxxxxx`',
   message2: '📋 *PASTE {id}*\n\n````\n{value}\n````',
   failed: 'Could not read that paste: {error}',
-  replyHint: 'Share long text or code as a link instead of flooding the chat.\n\n`{prefix}pastebin <text>` — public paste, expires in 10 minutes\n`{prefix}pastebin private <text>` — unlisted paste, lives 1 week\n`{prefix}getpaste <url>` — read a paste back\n\nYou can also reply to a message with `{prefix}pastebin`.',
+  replyHint: 'Usage: `{prefix}pastebin <text>`',
   message3: 'PASTEBIN',
   tooBig: 'Paste too large — pastebin allows up to ~{max}KB.',
   message4: '📋 *PASTE CREATED*\n\n{url}\n\n{value} · expires {value2}\n_Read it back:_ `{prefix}getpaste {url2}`',

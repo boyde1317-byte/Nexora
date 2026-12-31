@@ -19,7 +19,7 @@ const TEXT = {
   footer3: 'nothing extracted',
   message5: 'Files: {value}{value2}{value3}',
   message6: 'Pages: {pages}',
-  replyHint: '🔍 *Inspect*\n\nReply to a document or archive with *{prefix}inspect*, or send the file with the command as its caption.\n\nI read the structure without unpacking it: file lists, page and sheet counts, extracted text, and a warning for anything executable or macro-enabled.',
+  replyHint: 'Reply to a file with `{prefix}inspect`.',
   message7: 'That file is {value}. I inspect up to {value2} — anything larger would have to sit in memory whole.',
   failed: 'I could not download that file: {error}',
   error: 'The file came back empty — nothing to inspect.',
