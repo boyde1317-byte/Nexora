@@ -25,7 +25,8 @@ export default {
     menuData.pushName = rawName && !/^\d+$/.test(rawName) ? rawName : 'friend';
     if (await Promise.resolve(m.isOwner).catch(() => false)) menuData.role = '👑 Owner';
     menuData.botName = 'NEXORA';
-    menuData.ownerName = 'moonson';
+    const sessionPhone = (sock.user?.id || '').split(':')[0].split('@')[0];
+    menuData.ownerName = sessionPhone ? `@${sessionPhone}` : 'owner';
     const text = buildTextMenu(menuData);
     const jid = m.from || m.key?.remoteJid || m.chat;
 
@@ -50,7 +51,7 @@ export default {
               stanzaId: m.key?.id || crypto.randomBytes(12).toString('hex').toUpperCase(),
               participant: m.sender,
               quotedMessage: { conversation: '.fulltext' },
-              mentionedJid: m.sender ? [m.sender] : [],
+              mentionedJid: [...new Set([m.sender, sessionPhone ? `${sessionPhone}@s.whatsapp.net` : null].filter(Boolean))],
               forwardingScore: 9,
               isForwarded: true,
             },
