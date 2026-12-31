@@ -326,6 +326,13 @@ httpServer = app.listen(PORT, HOST, async () => {
     wipeSessionIfRequested();
     await connectToWhatsApp();
 
+    // Auto-restart every few hours so a zombie socket never sits silent.
+    const restartHrs = Number(process.env.AUTO_RESTART_HOURS || 6);
+    if (restartHrs > 0) {
+      setTimeout(() => { console.log('[AUTO-RESTART] Scheduled restart'); process.exit(1); }, restartHrs * 3600 * 1000);
+      console.log(`[AUTO-RESTART] Next restart in ${restartHrs}h`);
+    }
+
     // Automatic database backups — 24h snapshots, 7-day retention
     try {
       const { scheduleBackups } = await import('./src/lib/services.js');
