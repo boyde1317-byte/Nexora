@@ -335,6 +335,8 @@ httpServer = app.listen(PORT, HOST, async () => {
         try { const st = fs.statSync(path.join('/app/data', f)); console.log(`[DISK] ${f} ${st.isDirectory() ? 'dir' : Math.round(st.size/1048576)+'MB'}`); } catch {}
       }
       console.log('[DISK-CLEAN] backups/tmp cleared');
+      const walk=(d,dep=0)=>{ if(dep>2||!fs.existsSync(d))return; for(const f of fs.readdirSync(d)){ const fp=path.join(d,f); const st=fs.statSync(fp); console.log(`[DISK] ${fp} ${st.isDirectory()?fs.readdirSync(fp).length+' entries':Math.round(st.size/1024)+'KB'}`); if(st.isDirectory()) walk(fp,dep+1);} };
+      walk('/app/data/session');
     } catch (e) { console.warn('[DISK-CLEAN]', e.message); }
     await connectToWhatsApp();
 
