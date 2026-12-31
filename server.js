@@ -324,6 +324,18 @@ httpServer = app.listen(PORT, HOST, async () => {
     await initThumbnail();
     await client.loadPlugins();
     wipeSessionIfRequested();
+    // Free volume space before connecting (backups/tmp only, never sessions)
+    try {
+      const fs = await import('node:fs');
+      const path = await import('node:path');
+      for (const dir of ['/app/data/backups', '/app/data/tmp']) {
+        if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f), { recursive: true, force: true });
+      }
+      for (const f of fs.readdirSync('/app/data')) {
+        try { const st = fs.statSync(path.join('/app/data', f)); console.log(`[DISK] ${f} ${st.isDirectory() ? 'dir' : Math.round(st.size/1048576)+'MB'}`); } catch {}
+      }
+      console.log('[DISK-CLEAN] backups/tmp cleared');
+    } catch (e) { console.warn('[DISK-CLEAN]', e.message); }
     await connectToWhatsApp();
 
     // Auto-restart every few hours so a zombie socket never sits silent.
