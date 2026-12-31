@@ -873,7 +873,7 @@ try {
     // `.ai` keeps conversation context, but never grants permission to answer
     // unrelated group traffic. Passive group replies require a mention or a
     // reply to the bot, even when a session is still active.
-    const casualAiAllowed = !db.getSessionSettings(sock).silentMode || await m.isOwner;
+    const casualAiAllowed = await m.isOwner; // AI chatbot is owner-only
     const chatbotEnabled = isGroupMsg
       ? db.getGroup(jid)?.chatbot
       : db.getUser(sender)?.chatbot;
