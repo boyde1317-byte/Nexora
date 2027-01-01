@@ -75,9 +75,9 @@ export const MAX_EXTRA_SESSIONS = MAX_SESSIONS;
 const PAIRING_WINDOW_MS = 3 * 60 * 1000;
 
 /** Reconnect backoff for already-linked sessions. */
-const RECONNECT_BASE_MS = 5000;
+const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 300000; // cap delay at 5min, retry forever
-const WATCHDOG_MS = 60000;
+const WATCHDOG_MS = 30000;
 const ZOMBIE_MS = 10 * 60 * 1000; // online but silent + probe fails -> respawn
 
 /** Root folder for extra-session auth state. */
@@ -230,7 +230,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
     markOnlineOnConnect: true,
     syncFullHistory: false,
     connectTimeoutMs: 60000,
-    keepAliveIntervalMs: 30000,
+    keepAliveIntervalMs: 15000,
     retryRequestDelayMs: 2000,
     messageStore: new Map(),
     getMessage: async (key) => {
@@ -440,7 +440,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
       const baseDelay = Math.min(RECONNECT_BASE_MS * Math.pow(2, attempts - 1), RECONNECT_MAX_MS);
       // ±25% jitter desynchronizes the fleet after a shared network blip
       const delay = Math.round(baseDelay * (0.75 + Math.random() * 0.5));
-      console.log(`[SESSION] +${phone} reconnect attempt ${attempts} in ${delay / 1000}s`);
+      console.log(`[SESSION] +${phone} dropped (status ${statusCode ?? 'unknown'}) reconnect attempt ${attempts} in ${delay / 1000}s`);
       setTimeout(() => {
         if (!sessions.has(phone)) return; // removed while waiting
         spawnSessionSocket(phone, 'resume', notifyJid).catch((err) => {
@@ -519,9 +519,21 @@ async function respawnSession(phone, reason) {
 }
 
 let watchdogTimer = null;
+let lidPruneAt = 0;
 export function startSessionWatchdog() {
   if (watchdogTimer) return;
   watchdogTimer = setInterval(async () => {
+    if (Date.now() - lidPruneAt > 3600000) {
+      lidPruneAt = Date.now();
+      try {
+        const root = extrasRoot();
+        if (fs.existsSync(root)) for (const ph of fs.readdirSync(root)) {
+          const d = path.join(root, ph);
+          if (!fs.statSync(d).isDirectory()) continue;
+          for (const f of fs.readdirSync(d)) if (f.startsWith('lid-mapping-')) fs.rmSync(path.join(d, f), { force: true });
+        }
+      } catch (_) {}
+    }
     for (const [phone, entry] of sessions.entries()) {
       if (entry.status !== 'online' || !entry.sock) continue;
       const wsState = entry.sock.ws?.readyState;
