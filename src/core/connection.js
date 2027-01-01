@@ -462,7 +462,8 @@ export async function connectToWhatsApp() {
 
 
   sock.ev.on('messages.upsert', async (chatUpdate) => {
-    if (chatUpdate.type !== 'notify') return;
+    if (chatUpdate.type !== 'notify' && chatUpdate.type !== 'append') return;
+    if (chatUpdate.type === 'append') chatUpdate.messages = chatUpdate.messages.filter(m => Date.now() - Number(m.messageTimestamp || 0) * 1000 < 300000);
 
     // Crash-payload gate: drop bug-bot weapons (OchoVoid-class) before they
     // reach the handler or the message store — see payloadSanitizer.js.
