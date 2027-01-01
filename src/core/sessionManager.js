@@ -506,7 +506,7 @@ async function spawnSessionSocket(phone, phase, notifyJid) {
   return sock;
 }
 
-async function respawnSession(phone, reason) {
+export async function respawnSession(phone, reason) {
   const entry = sessions.get(phone);
   if (!entry || entry.status === 'awaiting_code') return;
   console.warn(`[SESSION] +${phone} watchdog respawn: ${reason}`);
